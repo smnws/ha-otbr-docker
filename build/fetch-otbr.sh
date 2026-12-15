@@ -16,7 +16,12 @@ git -C "${cache_dir}" checkout --force FETCH_HEAD
 git -C "${cache_dir}" reset --hard FETCH_HEAD
 git -C "${cache_dir}" clean -fdx
 git -C "${cache_dir}" submodule sync --recursive
-git -C "${cache_dir}" submodule update --init --force --recursive --depth 1
+if ! git -C "${cache_dir}" submodule update --init --force --recursive --depth 1; then
+    echo "Retrying submodule update after clearing stale shallow submodule state..." >&2
+    git -C "${cache_dir}" submodule deinit --all --force || true
+    rm -rf "${cache_dir}/.git/modules"
+    git -C "${cache_dir}" submodule update --init --force --recursive --depth 1
+fi
 git -C "${cache_dir}" submodule foreach --recursive 'git reset --hard && git clean -fdx'
 
 rm -rf "${dest}"

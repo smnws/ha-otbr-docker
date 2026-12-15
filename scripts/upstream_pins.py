@@ -19,8 +19,8 @@ PIN_NAMES = (
     "BUILD_FROM",
     "OTBR_BETA_VERSION",
     "OTBR_VERSION",
+    "AIOSPINEL_VERSION",
     "SERIALX_VERSION",
-    "UNIVERSAL_SILABS_FLASHER_VERSION",
 )
 ROOTFS_EXCLUDED = frozenset({"usr/local/bin/migrate_otbr_settings.py"})
 LOCAL_EXTRA_BUILDER_APTS = frozenset({"ccache"})
@@ -581,28 +581,50 @@ def cmd_patch_check(repo_root: Path) -> int:
         _run(["git", "clone", "--depth", "1", OT_BR_POSIX_REPO, str(cache_dir)])
 
     apply_script = repo_root / "build" / "apply-patches.sh"
+    ot_sub_rel = "third_party/openthread/repo"
+    ot_dir = cache_dir / ot_sub_rel
     for channel, commit in commits:
         print(f"Checking patches against {channel} ({commit})...")
         _run(["git", "-C", str(cache_dir), "fetch", "--depth", "1", "origin", commit])
         _run(["git", "-C", str(cache_dir), "checkout", "--force", commit])
         _run(["git", "-C", str(cache_dir), "reset", "--hard", commit])
         _run(["git", "-C", str(cache_dir), "clean", "-fd"])
-        _run(
-            [
-                "git",
-                "-C",
-                str(cache_dir),
-                "submodule",
-                "update",
-                "--init",
-                "--force",
-                "--recursive",
-                "--depth",
-                "1",
-            ]
+
+        # Only third_party/openthread/repo is patched; fetch its recorded commit
+        # directly to avoid recursive shallow-submodule reuse errors in Git.
+        ls_tree = subprocess.run(
+            ["git", "-C", str(cache_dir), "ls-tree", "HEAD", ot_sub_rel],
+            capture_output=True,
+            text=True,
+            check=True,
         )
-        _run(["git", "-C", str(cache_dir / "third_party/openthread/repo"), "reset", "--hard"])
-        _run(["git", "-C", str(cache_dir / "third_party/openthread/repo"), "clean", "-fd"])
+        parts = ls_tree.stdout.strip().split()
+        if len(parts) < 3:
+            raise ValueError(f"Missing submodule entry {ot_sub_rel} in ot-br-posix {commit}")
+        ot_commit = parts[2]
+
+        if not (ot_dir / ".git").exists():
+            _run(["git", "-C", str(cache_dir), "submodule", "sync", "--", ot_sub_rel])
+            _run(
+                [
+                    "git",
+                    "-C",
+                    str(cache_dir),
+                    "submodule",
+                    "update",
+                    "--init",
+                    "--force",
+                    "--depth",
+                    "1",
+                    "--",
+                    ot_sub_rel,
+                ]
+            )
+        else:
+            _run(["git", "-C", str(ot_dir), "fetch", "--depth", "1", "origin", ot_commit])
+            _run(["git", "-C", str(ot_dir), "checkout", "--force", ot_commit])
+        _run(["git", "-C", str(ot_dir), "reset", "--hard", ot_commit])
+        _run(["git", "-C", str(ot_dir), "clean", "-fd"])
         _run(
             [
                 str(apply_script),

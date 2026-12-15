@@ -121,6 +121,8 @@ def test_software_flow_control_with_network_device_warns() -> None:
         make_host(),
     )
     assert cfg.flow_control is config.FlowControl.SOFTWARE
+    assert cfg.uart_flow_param == "&uart-flow-control=software"
+    assert "OTBR_UART_FLOW_PARAM='&uart-flow-control=software'\n" in config.render_config_env(cfg)
     assert any("FLOW_CONTROL=software with NETWORK_DEVICE" in w for w in cfg.warnings)
 
 
@@ -156,6 +158,8 @@ def test_network_device_variants(raw: str, expected_target: str) -> None:
     assert cfg.transport.device_path == Path("/tmp/ttyOTBR")
     assert cfg.transport.socat_target == expected_target
     assert cfg.flow_control is config.FlowControl.NONE
+    assert cfg.uart_flow_param == ""
+    assert "OTBR_UART_FLOW_PARAM=''\n" in config.render_config_env(cfg)
     assert cfg.warnings == ()
 
 

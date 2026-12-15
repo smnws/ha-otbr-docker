@@ -35,14 +35,14 @@ RUN apt-get update \\
         -DOTBR_WEB=ON
 
 FROM ${BUILD_FROM}
+ARG AIOSPINEL_VERSION=1.3.0
 ARG SERIALX_VERSION=2.3.4
-ARG UNIVERSAL_SILABS_FLASHER_VERSION=0.5.6
 RUN apt-get update \\
     && apt-get install -y --no-install-recommends \\
         ipset \\
         python3 \\
     && pip install --break-system-packages --no-cache-dir -i https://pypi.org/simple \\
-        universal-silabs-flasher==${UNIVERSAL_SILABS_FLASHER_VERSION} \\
+        aiospinel==${AIOSPINEL_VERSION} \\
         serialx==${SERIALX_VERSION}
 LABEL org.opencontainers.image.description="unmatched ' quote in non-RUN line is ignored"
 """
@@ -52,8 +52,8 @@ SYNTHETIC_LOCAL_DOCKERFILE = """\
 ARG BUILD_FROM=old
 ARG OTBR_BETA_VERSION=old
 ARG OTBR_VERSION=old
+ARG AIOSPINEL_VERSION=old
 ARG SERIALX_VERSION=old
-ARG UNIVERSAL_SILABS_FLASHER_VERSION=old
 # END UPSTREAM-PINS
 
 FROM ${BUILD_FROM} AS otbr-builder-base
@@ -68,12 +68,12 @@ FROM otbr-builder-base AS otbr-stable-builder
 ARG OTBR_VERSION
 
 FROM ${BUILD_FROM} AS runtime
+ARG AIOSPINEL_VERSION
 ARG SERIALX_VERSION
-ARG UNIVERSAL_SILABS_FLASHER_VERSION
 RUN apt-get update && apt-get install -y --no-install-recommends \\
     ipset python3 \\
     && pip install --break-system-packages --no-cache-dir \\
-    "universal-silabs-flasher==${UNIVERSAL_SILABS_FLASHER_VERSION}" \\
+    "aiospinel==${AIOSPINEL_VERSION}" \\
     "serialx==${SERIALX_VERSION}" \\
     && rm -rf /var/lib/apt/lists/*
 """

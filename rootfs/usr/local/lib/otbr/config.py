@@ -31,11 +31,15 @@ class FlowControl(Enum):
 
     @property
     def uart_query_param(self) -> str:
+        return self.uart_query_param_for(deassert_init=True)
+
+    def uart_query_param_for(self, *, deassert_init: bool) -> str:
         if self is FlowControl.HARDWARE:
             return "&uart-flow-control"
+        deassert = "&uart-init-deassert" if deassert_init else ""
         if self is FlowControl.SOFTWARE:
-            return "&uart-flow-control=software&uart-init-deassert"
-        return "&uart-init-deassert"
+            return f"&uart-flow-control=software{deassert}"
+        return deassert
 
 
 class LogLevel(Enum):
@@ -157,6 +161,12 @@ class OtbrConfig:
     web_port: int | None
     storage: StorageAction
     warnings: tuple[str, ...]
+
+    @property
+    def uart_flow_param(self) -> str:
+        # A network RCP uses a socat PTY without modem control lines (DTR/RTS).
+        deassert_init = not isinstance(self.transport, NetworkTransport)
+        return self.flow_control.uart_query_param_for(deassert_init=deassert_init)
 
 
 def _get_env(env: Mapping[str, str], key: str) -> str | None:
@@ -462,7 +472,7 @@ def render_config_env(cfg: OtbrConfig) -> str:
         ("OTBR_NETWORK_DEVICE", network_device),
         ("OTBR_BAUDRATE", str(cfg.baudrate)),
         ("OTBR_FLOW_CONTROL", cfg.flow_control.value),
-        ("OTBR_UART_FLOW_PARAM", cfg.flow_control.uart_query_param),
+        ("OTBR_UART_FLOW_PARAM", cfg.uart_flow_param),
         ("OTBR_TX_POWER", str(cfg.tx_power)),
         ("OTBR_FIREWALL", "1" if cfg.firewall else "0"),
         ("OTBR_NAT64", "1" if cfg.nat64 else "0"),

@@ -1,9 +1,9 @@
 # BEGIN UPSTREAM-PINS
 ARG BUILD_FROM=ghcr.io/home-assistant/base-debian:trixie-2026.11.1@sha256:a7e1db1748f4b3c2d5c01d680f5f85ab32bfd3a0d320d1a9647e6a74e049ed9e
 ARG OTBR_BETA_VERSION=5b0d73192274a325a311e2569c5324d244beabaf
-ARG OTBR_VERSION=cb4bdae242b22287cded07ae3aa10347c2d16d9b
-ARG SERIALX_VERSION=1.8.0
-ARG UNIVERSAL_SILABS_FLASHER_VERSION=0.1.3
+ARG OTBR_VERSION=76fb21d666a41050b43f8eaabc30e71d9d75d9fd
+ARG AIOSPINEL_VERSION=1.3.0
+ARG SERIALX_VERSION=1.15.1
 # END UPSTREAM-PINS
 
 FROM ${BUILD_FROM} AS otbr-builder-base
@@ -71,8 +71,8 @@ RUN --mount=type=cache,target=/var/cache/ccache,id=otbr-ccache \
 FROM ${BUILD_FROM} AS runtime
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
+ARG AIOSPINEL_VERSION
 ARG SERIALX_VERSION
-ARG UNIVERSAL_SILABS_FLASHER_VERSION
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -89,7 +89,7 @@ RUN apt-get update \
         libprotobuf-lite32 \
         libjsoncpp26 \
     && pip install --break-system-packages --no-cache-dir \
-        "universal-silabs-flasher==${UNIVERSAL_SILABS_FLASHER_VERSION}" \
+        "aiospinel==${AIOSPINEL_VERSION}" \
         "serialx==${SERIALX_VERSION}" \
     && apt-get purge -y --auto-remove python3-pip \
     && rm -rf /var/lib/apt/lists/*

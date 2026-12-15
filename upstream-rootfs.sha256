@@ -12,7 +12,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  etc/s6-overlay
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  etc/s6-overlay/s6-rc.d/otbr-agent/dependencies.d/base
 bb21a342c11546709e54b091f5787a9a634a5e733eacbb2a8c5b305b30a71bdd  etc/s6-overlay/s6-rc.d/otbr-agent/finish
 1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2  etc/s6-overlay/s6-rc.d/otbr-agent/notification-fd
-65c6e22d42168539f73ef7a13c23221332bc33875b624436c4293aaa1c24fdeb  etc/s6-overlay/s6-rc.d/otbr-agent/run
+3a878bf4729264981069f7fac151c681ad928a1e64e46ef337a4931b2edd879b  etc/s6-overlay/s6-rc.d/otbr-agent/run
 d0001a150b83f68f09004c5059045cb76a3f064eed4d42ce072bc3722c118006  etc/s6-overlay/s6-rc.d/otbr-agent/type
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  etc/s6-overlay/s6-rc.d/otbr-web/dependencies.d/otbr-agent
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  etc/s6-overlay/s6-rc.d/otbr-web/dependencies.d/otbr-agent-configure

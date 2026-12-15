@@ -129,6 +129,7 @@ docker run --rm "${docker_args[@]}" --entrypoint /bin/bash \
         grep -Fxq "OTBR_WEB_PORT=8080" /run/otbr/config.env
         grep -Fxq "OTBR_DEVICE=/tmp/ttyOTBR" /run/otbr/config.env
         grep -Fxq "OTBR_FLOW_CONTROL=none" /run/otbr/config.env
+        grep -Fxq "OTBR_UART_FLOW_PARAM='\'''\''" /run/otbr/config.env
 
         env -i PATH="$PATH" BACKBONE_IF=lo DEVICE=/dev/null \
             /usr/local/lib/otbr/stage2_init.py
@@ -197,7 +198,7 @@ HC_PY
         )"
         grep -q "WARNING:.*FLOW_CONTROL=software with NETWORK_DEVICE" <<< "${net_sw_err}"
         grep -Fxq "OTBR_FLOW_CONTROL=software" /run/otbr/config.env
-        grep -Fxq "OTBR_UART_FLOW_PARAM='\''&uart-flow-control=software&uart-init-deassert'\''" /run/otbr/config.env
+        grep -Fxq "OTBR_UART_FLOW_PARAM='\''&uart-flow-control=software'\''" /run/otbr/config.env
     '
 
 docker run --rm -i "${docker_args[@]}" --entrypoint python3 "${image}" - <<'PY'
